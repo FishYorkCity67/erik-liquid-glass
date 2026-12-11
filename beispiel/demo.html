@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>erik-liquid-glass · Testseite</title>
+<link rel="stylesheet" href="../assets/glas.css">
+<script src="../assets/glas-biegung.js" defer></script>
+<style>
+  /* Nur für diese Testseite */
+  main { max-width: 880px; margin: 0 auto; padding: 28px 20px 140px; }
+  .titel { margin: 0; font-size: var(--t-headline); font-weight: 600; letter-spacing: var(--lw-titel); }
+  .untertitel { margin: 0; font-size: var(--t-caption-1); color: var(--text-2); }
+  .leiste .platz { flex: 1; }
+  .kapsel-gruppe { display: inline-flex; gap: 2px; padding: 2px; border-radius: var(--r-kapsel); background: var(--fuellung-2); }
+
+  .buehne { position: relative; margin: 8px 0 32px; border-radius: var(--r-panel); overflow: hidden; touch-action: none; }
+  #held {
+    padding: 36px 32px 40px;
+    border-radius: inherit;
+    background:
+      radial-gradient(420px 260px at 85% 20%, #FFB54A, transparent 70%),
+      radial-gradient(380px 300px at 10% 90%, #5AC8FA, transparent 70%),
+      linear-gradient(135deg, #6155F5, #CB30E0);
+    color: #fff;
+  }
+  #held h1 { margin: 0 0 10px; font-size: var(--t-large-title); line-height: var(--lh-large-title); letter-spacing: var(--lw-display); }
+  #held p  { margin: 0; max-width: 52ch; font-size: var(--t-title-3); line-height: 1.5; }
+  .streifen { display: flex; gap: 10px; margin-top: 22px; }
+  .streifen span { flex: 1; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.85); }
+  .streifen span:nth-child(2n) { background: rgba(0, 0, 0, 0.35); }
+
+  .linse {
+    position: absolute; left: 40px; top: 70px;
+    width: 220px; height: 84px;
+    border-radius: var(--r-kapsel);
+    display: grid; place-items: center;
+    font-size: var(--t-subhead); font-weight: 600; color: #fff;
+    cursor: grab; user-select: none;
+  }
+  .linse:active { cursor: grabbing; }
+
+  h2 { margin: 28px 0 10px; font-size: var(--t-title-3); line-height: var(--lh-title-3); letter-spacing: var(--lw-titel); }
+  .bild { width: 40px; height: 40px; border-radius: 10px; flex: none; }
+  .zeile .text { flex: 1; min-width: 0; }
+  .zeile strong { display: block; font-weight: 600; font-size: var(--t-subhead); }
+  .zeile small { color: var(--text-2); font-size: var(--t-footnote); }
+  .pfeil { color: var(--text-3); }
+  .karte { padding: 18px 20px; }
+  .karte p { margin: 0 0 8px; }
+  .status { font-size: var(--t-footnote); color: var(--text-2); }
+
+  .unten { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 70; }
+  .tab svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+
+<header class="leiste glas" data-biegen>
+  <button class="rund-knopf" type="button" aria-label="Zurück">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+  </button>
+  <div>
+    <p class="titel">Glas-Testseite</p>
+    <p class="untertitel" id="status">Biegung wird geprüft …</p>
+  </div>
+  <span class="platz"></span>
+  <div class="segmente" role="tablist" aria-label="Farbschema">
+    <button type="button" role="tab" aria-selected="true" data-schema="auto">Auto</button>
+    <button type="button" role="tab" aria-selected="false" data-schema="light">Hell</button>
+    <button type="button" role="tab" aria-selected="false" data-schema="dark">Dunkel</button>
+  </div>
+  <span class="kapsel-gruppe">
+    <button class="rund-knopf" type="button" id="transparenz" aria-pressed="false" aria-label="Transparenz reduzieren (Test)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+  </span>
+</header>
+<div class="scroll-kante" aria-hidden="true"></div>
+
+<main>
+  <div class="buehne" id="buehne">
+    <div id="held">
+      <h1>Das Glas biegt den Rand.</h1>
+      <p>Zieh die Kapsel über diesen Text. Am Rand dehnen und biegen sich die Buchstaben, in der Mitte bleibt alles lesbar.</p>
+      <div class="streifen" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div class="linse glas-klar" id="linse" data-biegen data-biegen-quelle="#held">Ziehen</div>
+  </div>
+
+  <h2>Inhalt bleibt fest</h2>
+  <div class="liste">
+    <a class="zeile" href="#">
+      <span class="bild" style="background: linear-gradient(135deg, #34C759, #00C3D0)"></span>
+      <span class="text"><strong>Karten sind deckend</strong><small>Kein Glas in der Inhalts-Ebene</small></span>
+      <svg class="pfeil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <a class="zeile" href="#">
+      <span class="bild" style="background: linear-gradient(135deg, #FF8D28, #FF2D55)"></span>
+      <span class="text"><strong>Haarlinien statt Rahmen</strong><small>0,5 px, eingerückt hinter das Bild</small></span>
+      <svg class="pfeil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+    <a class="zeile" href="#">
+      <span class="bild" style="background: linear-gradient(135deg, #6155F5, #0088FF)"></span>
+      <span class="text"><strong>Eine Farbe pro Leiste</strong><small>Nur die Hauptaktion ist getönt</small></span>
+      <svg class="pfeil" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  <h2>Zum Scrollen</h2>
+  <div class="karte">
+    <p>Scroll nach unten: Unter der Tab-Leiste und der Werkzeugleiste läuft der Inhalt weiter und löst sich an der Kante auf.</p>
+    <p class="status">In Chrome und Edge biegt das Glas live. In Safari und Firefox biegt nur die Kapsel oben, weil sie eine Quelle hat; die Leisten bleiben dort normales Unschärfe-Glas.</p>
+    <p>
+      <button class="knopf" type="button">Abbrechen</button>
+      <button class="knopf knopf-primaer" type="button">Sichern</button>
+      <button class="knopf knopf-gefahr" type="button">Löschen …</button>
+    </p>
+  </div>
+  <div style="height: 900px"></div>
+</main>
+
+<nav class="unten" aria-label="Bereiche">
+  <div class="tab-leiste glas" data-biegen>
+    <a class="tab" href="#" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>
+      Start
+    </a>
+    <a class="tab" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5" stroke-linecap="round"/></svg>
+      Suche
+    </a>
+    <a class="tab" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" stroke-linecap="round"/></svg>
+      Profil
+    </a>
+  </div>
+</nav>
+
+<script>
+  // Nur für die Testseite. Kein Speichern, kein Netzwerk.
+  (function () {
+    var html = document.documentElement;
+
+    document.querySelectorAll('[data-schema]').forEach(function (knopf) {
+      knopf.addEventListener('click', function () {
+        var s = knopf.getAttribute('data-schema');
+        if (s === 'auto') html.removeAttribute('data-theme'); else html.setAttribute('data-theme', s);
+        document.querySelectorAll('[data-schema]').forEach(function (k) {
+          k.setAttribute('aria-selected', String(k === knopf));
+        });
+      });
+    });
+
+    var rt = document.getElementById('transparenz');
+    rt.addEventListener('click', function () {
+      var an = !html.hasAttribute('data-weniger-transparenz');
+      if (an) html.setAttribute('data-weniger-transparenz', ''); else html.removeAttribute('data-weniger-transparenz');
+      rt.setAttribute('aria-pressed', String(an));
+      window.ErikGlas.aktualisieren();
+      zeigeStatus();
+    });
+
+    function zeigeStatus() {
+      var m = window.ErikGlas ? window.ErikGlas.modus(document.getElementById('linse')) : null;
+      var text = m === 'live' ? 'Biegung: live (Chromium)'
+               : m === 'spiegel' ? 'Biegung: Spiegel-Modus (Safari/Firefox)'
+               : html.hasAttribute('data-weniger-transparenz') ? 'Biegung: aus (Transparenz reduziert)'
+               : 'Biegung: aus (nur Unschärfe)';
+      document.getElementById('status').textContent = text;
+    }
+
+    // Kapsel ziehen
+    var linse = document.getElementById('linse');
+    var buehne = document.getElementById('buehne');
+    var start = null;
+    linse.addEventListener('pointerdown', function (e) {
+      start = { x: e.clientX, y: e.clientY, l: linse.offsetLeft, t: linse.offsetTop };
+      linse.setPointerCapture(e.pointerId);
+    });
+    linse.addEventListener('pointermove', function (e) {
+      if (!start) return;
+      var maxL = buehne.clientWidth - linse.offsetWidth;
+      var maxT = buehne.clientHeight - linse.offsetHeight;
+      linse.style.left = Math.max(0, Math.min(maxL, start.l + e.clientX - start.x)) + 'px';
+      linse.style.top  = Math.max(0, Math.min(maxT, start.t + e.clientY - start.y)) + 'px';
+    });
+    linse.addEventListener('pointerup', function () { start = null; });
+    linse.addEventListener('pointercancel', function () { start = null; });
+
+    window.addEventListener('load', zeigeStatus);
+  })();
+</script>
+</body>
+</html>

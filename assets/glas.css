@@ -1,0 +1,587 @@
+/* ============================================================================
+   erik-liquid-glass · glas.css
+   ----------------------------------------------------------------------------
+   Token-Schicht und Glas-Bausteine fürs Web. Setzt die Regeln aus SKILL.md um:
+   grauer Grund mit weißen Karten, Haarlinien, Glas mit Lichtkante und Glanz,
+   Scroll-Kante, Hintergrund-Verlängerung und alle Rückfallebenen.
+
+   Lädt nichts von außen: keine Schriften, keine Bilder, keine Importe.
+
+   Hell/Dunkel: Alle Farben stehen einmal als light-dark(hell, dunkel) da
+   (Chrome 123+, Safari 17.5+, Firefox 120+). Standard ist die Systemwahl.
+   Fest umschalten mit <html data-theme="dark"> oder <html class="dark">
+   (hell: data-theme="light" / class="light").
+   ========================================================================== */
+
+:root {
+  color-scheme: light dark;
+}
+:root[data-theme='light'], :root.light { color-scheme: light; }
+:root[data-theme='dark'],  :root.dark  { color-scheme: dark; }
+
+:root {
+  /* --- Grund und Flächen ---------------------------------------------------
+     Grouped: Seite grau, Karten weiß. Dunkel: base tritt zurück, elevated
+     kommt nach vorn. Nie alles reinschwarz. */
+  --grund:       light-dark(#F2F2F7, #131316);
+  --grund-2:     light-dark(#E9E9EF, #0B0B0D);
+  --flaeche:     light-dark(#FFFFFF, #1D1D20);
+  --flaeche-2:   light-dark(#F6F6F8, #26262A);
+
+  /* --- Text in vier Stufen ------------------------------------------------- */
+  --text:        light-dark(#1D1D1F, #F5F5F7);
+  --text-2:      light-dark(#6E6E73, #9B9BA1);   /* ≥ 4,5:1 auf --grund */
+  --text-3:      light-dark(#8E8E93, #79797F);   /* nur für großen oder fetten Text */
+  --text-4:      light-dark(#B0B0B6, #5A5A60);   /* nie auf dünnem Glas */
+
+  /* --- Haarlinien und Füllungen ------------------------------------------- */
+  --trenner:     light-dark(rgba(60, 60, 67, 0.13), rgba(255, 255, 255, 0.11));
+  --fuellung:    light-dark(rgba(120, 120, 128, 0.12), rgba(120, 120, 128, 0.24));
+  --fuellung-2:  light-dark(rgba(120, 120, 128, 0.08), rgba(120, 120, 128, 0.16));
+
+  /* --- Akzent: eine Markenfarbe, sparsam ----------------------------------
+     Apples Systemblau #0088FF hat auf Weiß nur ~3,5:1. Für Text und für
+     gefüllte Flächen mit weißem Text darum das dunklere #0070E0 (~4,8:1).
+     Durch die eigene Markenfarbe ersetzen und den Kontrast neu prüfen. */
+  --akzent:        light-dark(#0070E0, #4DA3FF);
+  --akzent-hover:  light-dark(#005FC0, #7CBBFF);
+  --akzent-weich:  light-dark(rgba(0, 112, 224, 0.12), rgba(77, 163, 255, 0.16));
+  --auf-akzent:    light-dark(#FFFFFF, #06213F);
+  --gefahr:        light-dark(#E9152D, #FF6165);  /* zerstörende Aktionen, ≥ 4,5:1 */
+
+  /* --- Systemfarben, nur für Bedeutung (immer mit Beschriftung) ----------- */
+  --sys-rot:     light-dark(#FF383C, #FF4245);
+  --sys-orange:  light-dark(#FF8D28, #FF9230);
+  --sys-gelb:    light-dark(#FFCC00, #FFD600);
+  --sys-gruen:   light-dark(#34C759, #30D158);
+  --sys-mint:    light-dark(#00C8B3, #00DAC3);
+  --sys-tuerkis: light-dark(#00C3D0, #00D2E0);
+  --sys-cyan:    light-dark(#00C0E8, #3CD3FE);
+  --sys-blau:    light-dark(#0088FF, #0091FF);
+  --sys-indigo:  light-dark(#6155F5, #6D7CFF);
+  --sys-lila:    light-dark(#CB30E0, #DB34F2);
+  --sys-pink:    light-dark(#FF2D55, #FF375F);
+  --sys-braun:   light-dark(#AC7F5E, #B78A66);
+
+  /* --- Liquid Glass --------------------------------------------------------
+     Normales Glas ist fast deckend. Liest man ein Bild hindurch, ist es zu
+     dünn. --glas-biegend ist leichter, damit die Biegung sichtbar wird. */
+  --glas:          light-dark(rgba(252, 252, 254, 0.72), rgba(38, 38, 43, 0.72));
+  --glas-dicht:    light-dark(rgba(252, 252, 254, 0.94), rgba(32, 32, 36, 0.95));
+  --glas-biegend:  light-dark(rgba(252, 252, 254, 0.42), rgba(30, 30, 34, 0.48));
+  --glas-klar:     light-dark(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.10));
+  --glas-filter:   saturate(180%) blur(28px);
+  --glas-klar-filter: saturate(160%) blur(14px);
+  --glas-licht:    light-dark(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.22));
+  --glas-licht-2:  light-dark(rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0.08));
+  --glas-kante:    light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.50));
+  --glas-schatten: 0 8px 26px light-dark(rgba(0, 0, 0, 0.10), rgba(0, 0, 0, 0.55)),
+                   0 1px 3px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.40));
+  /* Lichtkante: oben links am hellsten, Mitte schwach, unten rechts wieder heller */
+  --rand-1:        light-dark(rgba(255, 255, 255, 0.90), rgba(255, 255, 255, 0.42));
+  --rand-2:        light-dark(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.06));
+  --rand-3:        light-dark(rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.20));
+  /* Glanz von oben */
+  --glanz:         light-dark(rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.15));
+  --glanz-2:       light-dark(rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.03));
+  --dimm:          rgba(0, 0, 0, 0.35);   /* Apple: 35 % unter klarem Glas über hellen Medien */
+
+  /* --- Inhalts-Ebene: Schatten, nie Glas ---------------------------------- */
+  --karte-schatten:   0 1px 2px light-dark(rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.40)),
+                      0 6px 20px light-dark(rgba(0, 0, 0, 0.045), rgba(0, 0, 0, 0.30));
+  --karte-schatten-h: 0 2px 4px light-dark(rgba(0, 0, 0, 0.06), rgba(0, 0, 0, 0.45)),
+                      0 14px 34px light-dark(rgba(0, 0, 0, 0.085), rgba(0, 0, 0, 0.40));
+
+  /* --- Radien --------------------------------------------------------------
+     So verschachteln, dass der Abstand innen/außen gleich wirkt. Das ist eine
+     eigene Ableitung; Apple nennt keine Formel. */
+  --r-panel: 22px;
+  --r-karte: 18px;
+  --r-zeile: 12px;
+  --r-ctrl:  10px;
+  --r-kapsel: 999px;
+
+  /* --- Schrift: nur System-Stack, nichts einbetten ------------------------ */
+  --schrift: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'SF Pro Display',
+             'Inter', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
+  --schrift-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* iOS-Schriftleiter (Large) */
+  --t-large-title: 34px;  --lh-large-title: 41px;
+  --t-title-1:     28px;  --lh-title-1:     34px;
+  --t-title-2:     22px;  --lh-title-2:     28px;
+  --t-title-3:     20px;  --lh-title-3:     25px;
+  --t-headline:    17px;  --lh-headline:    22px;
+  --t-body:        17px;  --lh-body:        22px;
+  --t-callout:     16px;  --lh-callout:     21px;
+  --t-subhead:     15px;  --lh-subhead:     20px;
+  --t-footnote:    13px;  --lh-footnote:    18px;
+  --t-caption-1:   12px;  --lh-caption-1:   16px;
+  --t-caption-2:   11px;  --lh-caption-2:   13px;
+
+  /* Laufweite: Web-Konvention für Ersatzschriften, KEINE Apple-Werte */
+  --lw-display: -0.032em;
+  --lw-titel:   -0.022em;
+  --lw-text:    -0.012em;
+  --lw-klein:    0em;
+
+  /* --- Bewegung: eigene Wahl, Apple nennt keine Kurve --------------------- */
+  --kurve:        cubic-bezier(0.22, 1, 0.36, 1);
+  --kurve-feder:  cubic-bezier(0.32, 0.72, 0, 1);
+  --dauer-kurz:   120ms;
+  --dauer:        200ms;
+  --dauer-lang:   320ms;
+
+  --leiste-h: 52px;
+  --tipp-min: 44px;
+}
+
+/* --- Kontrast erhöhen: Apples eigene Hochkontrast-Farben ------------------ */
+@media (prefers-contrast: more) {
+  :root {
+    --text-2:      light-dark(#4A4A4F, #C2C2C8);
+    --text-3:      light-dark(#6C6C70, #AEAEB2);
+    --trenner:     light-dark(rgba(60, 60, 67, 0.36), rgba(255, 255, 255, 0.30));
+    --akzent:      light-dark(#1E6EF4, #5CB8FF);
+    --glas:        var(--glas-dicht);
+    --glas-biegend: var(--glas-dicht);
+    --sys-rot:     light-dark(#E9152D, #FF6165);
+    --sys-orange:  light-dark(#C55300, #FFA056);
+    --sys-gelb:    light-dark(#A16A00, #FEDF43);
+    --sys-gruen:   light-dark(#008932, #4AD968);
+    --sys-mint:    light-dark(#008575, #54DFCB);
+    --sys-tuerkis: light-dark(#008198, #3BDDEC);
+    --sys-cyan:    light-dark(#007EAE, #6DD9FF);
+    --sys-blau:    light-dark(#1E6EF4, #5CB8FF);
+    --sys-indigo:  light-dark(#564ADE, #A7AAFF);
+    --sys-lila:    light-dark(#B02FC2, #EA8DFF);
+    --sys-pink:    light-dark(#E7124D, #FF8AC4);
+    --sys-braun:   light-dark(#956D51, #DBA679);
+  }
+}
+
+/* ============================================================================
+   Grundlage
+   ========================================================================== */
+
+html { background: var(--grund); }
+
+body {
+  margin: 0;
+  color: var(--text);
+  font-family: var(--schrift);
+  font-size: var(--t-callout);
+  line-height: 1.45;
+  letter-spacing: var(--lw-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Glas über einer flachen Farbe wird flach. Ein schwacher Verlauf gibt dem
+   Material etwas zu brechen. Farbtöne an die Marke anpassen, Deckkraft so
+   niedrig lassen. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(900px 620px at 12% -8%, light-dark(rgba(0, 112, 224, 0.10), rgba(77, 163, 255, 0.10)), transparent 60%),
+    radial-gradient(760px 560px at 92% 4%, light-dark(rgba(97, 85, 245, 0.09), rgba(109, 124, 255, 0.09)), transparent 62%),
+    linear-gradient(180deg, var(--grund) 0%, var(--grund-2) 100%);
+}
+
+:focus-visible {
+  outline: 2.5px solid var(--akzent);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   Liquid Glass – nur Bedien-Ebene, nie auf Inhaltskarten
+   ========================================================================== */
+
+.glas,
+.glas-klar {
+  position: relative;
+  isolation: isolate;          /* hält Glanz und Spiegel-Ebenen unter den Kindern */
+  box-shadow:
+    inset 0 0.5px 0 var(--glas-licht),
+    inset 0 0 0 0.5px var(--glas-licht-2),
+    var(--glas-schatten);
+}
+
+.glas {
+  background-color: var(--glas);
+  -webkit-backdrop-filter: var(--glas-filter);
+  backdrop-filter: var(--glas-filter);
+}
+
+/* Klar: nur über Fotos und Videos */
+.glas-klar {
+  background-color: var(--glas-klar);
+  -webkit-backdrop-filter: var(--glas-klar-filter);
+  backdrop-filter: var(--glas-klar-filter);
+}
+
+/* Abdunklung über hellen Medien. Liegt über der Glasfarbe, unter der Schrift. */
+.glas-dimm {
+  background-image: linear-gradient(var(--dimm), var(--dimm));
+}
+
+/* Glanz von oben. Ohne ihn wirkt die Fläche wie bloße Transparenz. */
+.glas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(180deg, var(--glanz) 0%, var(--glanz-2) 34%, transparent 62%);
+}
+
+/* Lichtkante: 1-px-Ring als Verlauf, per Maske ausgeschnitten.
+   Ungleichmäßig = dicke Glaskante im Licht; gleichmäßig = Aufkleber. */
+.glas::before,
+.glas-klar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--rand-1) 0%, var(--rand-2) 45%, var(--rand-3) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Während glas-biegung.js live biegt: leichtere Tönung, damit man es sieht.
+   Glas mit viel Text behält die volle Tönung. */
+.glas.biegt           { background-color: var(--glas-biegend); }
+.glas.glas-text.biegt { background-color: var(--glas); }
+
+/* Spiegel-Modus (Safari, Firefox): Das Skript legt eine gebogene Kopie der
+   Quelle ins Glas und die Tönung darüber. Beides unter Schrift, Glanz, Kante. */
+.eg-spiegel,
+.eg-toenung {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.eg-spiegel-inhalt { position: absolute; inset: 0; }
+.eg-toenung { background-color: var(--glas-biegend); }
+.glas-text > .eg-toenung { background-color: var(--glas); }
+.glas-klar > .eg-toenung { background-color: var(--glas-klar); }
+.glas-dimm > .eg-toenung { background-image: linear-gradient(var(--dimm), var(--dimm)); }
+
+/* Scroll-Kante: Inhalt löst sich unter der Leiste auf, statt anzustoßen.
+   Direkt nach der klebenden Leiste einsetzen. */
+.scroll-kante {
+  position: sticky;
+  top: var(--leiste-h);
+  z-index: 55;
+  height: 24px;
+  margin-bottom: -24px;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  -webkit-mask-image: linear-gradient(to bottom, #000, transparent);
+  mask-image: linear-gradient(to bottom, #000, transparent);
+}
+
+/* Hintergrund-Verlängerung: das Bild des Inhalts gespiegelt und verschwommen
+   unter der Seitenleiste. Als erstes Kind in die Seitenleiste legen. */
+.bg-verlaengern {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.bg-verlaengern img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+  filter: blur(40px) saturate(140%);
+  opacity: 0.5;
+}
+
+/* ============================================================================
+   Komponenten
+   ========================================================================== */
+
+/* Werkzeugleiste: eine durchgehende Leiste, einfarbig, Haarlinie unten. */
+.leiste {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: var(--leiste-h);
+  padding: 0 16px;
+  border-bottom: 0.5px solid var(--glas-kante);
+}
+
+/* Runder Symbol-Knopf. Auf Touch-Geräten 44 px. */
+.rund-knopf {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-kapsel);
+  background: none;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: background var(--dauer) var(--kurve),
+              color var(--dauer) var(--kurve),
+              transform var(--dauer-kurz) var(--kurve);
+}
+.rund-knopf:hover  { background: var(--fuellung); color: var(--text); }
+.rund-knopf:active { transform: scale(0.92); }
+
+/* Knöpfe mit Text. Stil, nicht Größe, unterscheidet die bevorzugte Wahl. */
+.knopf {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 6px 16px;
+  border: 0;
+  border-radius: var(--r-kapsel);
+  background: var(--fuellung);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-subhead);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--dauer) var(--kurve), transform var(--dauer-kurz) var(--kurve);
+}
+.knopf:hover  { background: var(--fuellung-2); }
+.knopf:active { transform: scale(0.96); }
+.knopf-primaer { background: var(--akzent); color: var(--auf-akzent); }
+.knopf-primaer:hover { background: var(--akzent-hover); }
+.knopf-gefahr { color: var(--gefahr); }
+
+@media (pointer: coarse) {
+  .rund-knopf { width: var(--tipp-min); height: var(--tipp-min); }
+  .knopf { min-height: var(--tipp-min); }
+}
+
+/* Segment-Schalter: gefüllte Spur, erhabener deckender Daumen. Max. 5–7. */
+.segmente {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--r-ctrl);
+  background: var(--fuellung);
+}
+.segmente button {
+  flex: 1 1 0;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: calc(var(--r-ctrl) - 2px);
+  background: none;
+  font: inherit;
+  font-size: var(--t-footnote);
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color var(--dauer) var(--kurve),
+              background var(--dauer) var(--kurve-feder),
+              transform var(--dauer-kurz) var(--kurve);
+}
+.segmente button:active { transform: scale(0.97); }
+.segmente button[aria-selected='true'],
+.segmente button[aria-pressed='true'] {
+  background: var(--flaeche);
+  color: var(--text);
+  font-weight: 600;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+/* Eingerückt gruppierte Liste: runder Container, Haarlinien hinter dem Bild. */
+.liste {
+  padding: 4px;
+  border-radius: var(--r-karte);
+  background: var(--flaeche);
+  box-shadow: var(--karte-schatten);
+}
+.zeile {
+  --einzug: 56px;                 /* Breite des vorderen Bildes + Abstand */
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: var(--tipp-min);
+  padding: 10px 12px;
+  border-radius: var(--r-zeile);
+  color: inherit;
+  text-decoration: none;
+  transition: background var(--dauer-kurz) var(--kurve);
+}
+.zeile:hover  { background: var(--fuellung-2); }
+.zeile:active { background: var(--fuellung); }
+.zeile + .zeile::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: var(--einzug);
+  right: 12px;
+  height: 0.5px;
+  background: var(--trenner);
+}
+.zeile:hover::before,
+.zeile:hover + .zeile::before { background: transparent; }
+
+/* Seitenleisten-Zeile: gewählte Zeile als gefüllte runde Fläche, kein Pfeil. */
+.seiten-zeile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 9px;
+  font-size: var(--t-footnote);
+  color: var(--text);
+  text-decoration: none;
+  transition: background var(--dauer-kurz) var(--kurve);
+}
+.seiten-zeile:hover  { background: var(--fuellung-2); }
+.seiten-zeile:active { background: var(--fuellung); }
+.seiten-zeile svg { flex: none; color: var(--akzent); }
+.seiten-zeile[aria-current] {
+  background: var(--akzent);
+  color: var(--auf-akzent);
+  font-weight: 600;
+}
+.seiten-zeile[aria-current] svg { color: currentColor; }
+
+/* Abschnittstitel: normale Schreibung, Gewicht und Farbe. */
+.abschnitt-titel {
+  margin: 0;
+  padding: 0 10px 6px;
+  font-size: var(--t-footnote);
+  font-weight: 600;
+  color: var(--text-2);
+  letter-spacing: 0;
+}
+
+/* Tab-Leiste: schwebende Kapsel. Nur der gewählte Tab ist farbig (Symbol
+   und Beschriftung), die Leiste bleibt neutral. */
+.tab-leiste {
+  display: inline-flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--r-kapsel);
+}
+.tab {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  min-width: 64px;
+  min-height: var(--tipp-min);
+  padding: 6px 12px 5px;
+  border: 0;
+  border-radius: var(--r-kapsel);
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--t-caption-2);
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--dauer) var(--kurve), transform var(--dauer-kurz) var(--kurve);
+}
+.tab:active { transform: scale(0.94); }
+.tab[aria-selected='true'],
+.tab[aria-current] {
+  color: var(--akzent);
+  background: var(--fuellung-2);
+}
+
+/* Kategorie-Chip: Farbe plus Beschriftung, nie Farbe allein. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: var(--r-kapsel);
+  font-size: var(--t-caption-2);
+  font-weight: 600;
+}
+
+/* Inhaltskarte: deckend, mit Schatten. */
+.karte {
+  border-radius: var(--r-karte);
+  background: var(--flaeche);
+  box-shadow: var(--karte-schatten);
+}
+
+/* Zahlen, die untereinander stehen, gleich breit. */
+.tnum { font-variant-numeric: tabular-nums; }
+
+/* ============================================================================
+   Rückfallebenen – Teil der Sprache, kein Extra
+   ========================================================================== */
+
+/* 1. Browser ohne backdrop-filter: deckende Fläche statt zu dünner Tönung. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glas,
+  .glas-klar { background-color: var(--glas-dicht); }
+  .scroll-kante { display: none; }
+}
+
+/* 2. Nutzer will weniger Transparenz (oder Test-Schalter am <html>). */
+@media (prefers-reduced-transparency: reduce) {
+  .glas, .glas.biegt,
+  .glas-klar {
+    background-color: var(--glas-dicht);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glas::after,
+  .scroll-kante { display: none; }
+}
+html[data-weniger-transparenz] .glas,
+html[data-weniger-transparenz] .glas.biegt,
+html[data-weniger-transparenz] .glas-klar {
+  background-color: var(--glas-dicht);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+html[data-weniger-transparenz] .glas::after,
+html[data-weniger-transparenz] .scroll-kante { display: none; }
+
+/* 3. Weniger Bewegung: alles fast sofort, nichts in Unschärfe animieren. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* 4. Erzwungene Farben (Windows-Kontrastdesigns): klare Ränder, kein Glas. */
+@media (forced-colors: active) {
+  .glas,
+  .glas-klar {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glas::before, .glas::after,
+  .glas-klar::before,
+  .eg-spiegel, .eg-toenung { display: none; }
+}
